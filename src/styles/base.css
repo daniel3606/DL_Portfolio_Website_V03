@@ -37,7 +37,7 @@
 
   --chrome: rgba(23, 22, 20, 0.86);
 
-  /* Type — pixel faces to match the lake and MiniDan. Pixelify Sans carries
+  /* Type — pixel faces to match the lake and the mascot. Pixelify Sans carries
      headings and reading text; Silkscreen is the small-caps record layer.
      Real code (the lake grid, source excerpts) keeps a true monospace,
      because the grid's geometry depends on a fixed advance. */
@@ -45,15 +45,15 @@
   --font-mono: 'Silkscreen', ui-monospace, 'SF Mono', Menlo, monospace;
   --font-code: 'IBM Plex Mono', ui-monospace, 'SF Mono', SFMono-Regular, Menlo, monospace;
 
-  /* MiniDan, an octopus in a hoodie. The hoodie is the site's one signature
+  /* The mascot, an octopus in a hoodie (its name is not decided yet). The hoodie is the site's one signature
      colour; the salmon body is the character's own and is not used for UI.
      The accent is the hoodie, lifted so text in it still clears 4.5:1 on
      the dark paper. The ink is slate, because near-black ink vanishes on
      dark paper. */
-  --md-hood: #3b5998;
-  --md-body: #f4977f;
-  --md-eye: #25242b;
-  --md-ink: #4b4f5c;
+  --mascot-hood: #3b5998;
+  --mascot-body: #f4977f;
+  --mascot-eye: #25242b;
+  --mascot-ink: #4b4f5c;
   --accent: #8ea5da;
   --claude: #e08a6a;
 

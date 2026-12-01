@@ -129,13 +129,13 @@
   color: var(--accent);
 }
 
-.home-hi-md {
+.home-hi-mascot {
   display: flex;
   align-items: flex-end;
   gap: 18px;
 }
 
-.home-hi-md .md-say {
+.home-hi-mascot .mascot-say {
   margin-bottom: 48px;
 }
 
@@ -144,7 +144,7 @@
     flex-direction: column;
     align-items: flex-start;
   }
-  .home-hi-md {
+  .home-hi-mascot {
     align-self: flex-end;
   }
 }

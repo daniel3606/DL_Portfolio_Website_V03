@@ -1,11 +1,11 @@
 import { Link } from 'react-router-dom';
 import ProjectMedia from '../media/ProjectMedia';
-import MiniDan from '../minidan/MiniDan';
+import Mascot from '../mascot/Mascot';
 import { Arrow } from './meta';
 import './explainer.css';
 
 /**
- * A featured project on the home page: the plate on one side, MiniDan on the
+ * A featured project on the home page: the plate on one side, the mascot on the
  * other telling you what it is. The bubble is the project's own summary —
  * the character only delivers it, it never adds claims of its own.
  */
@@ -28,8 +28,8 @@ export default function ProjectExplainer({ project, index, flip = false, eager =
         </p>
 
         <div className="px-say">
-          <MiniDan pose={project.mascot || 'idle'} px={5} animate style={{ '--md-delay': `${-index * 0.7}s` }} />
-          <p className="md-say">{project.summary}</p>
+          <Mascot pose={project.mascot || 'idle'} px={5} animate style={{ '--mascot-delay': `${-index * 0.7}s` }} />
+          <p className="mascot-say">{project.summary}</p>
         </div>
 
         <ul className="px-tech label" aria-label="Technologies">

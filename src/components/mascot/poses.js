@@ -1,9 +1,9 @@
-/* MiniDan, the portfolio mascot: a small octopus in a blue hoodie, two arms
+/* The portfolio mascot (name not decided yet): a small octopus in a blue hoodie, two arms
    out of the sleeves and four below. Generated from the character file
    (Figma "MiniDan — Character", board 17 · Expressions and motions); edit
    the board, not this file.
    Every letter is a colour in PAL; '.' is transparent. B (hoodie), S (body)
-   and E (eyes) are drawn with the --md-* tokens so they can be tuned in
+   and E (eyes) are drawn with the --mascot-* tokens so they can be tuned in
    base.css. A pose is either one sprite (rows) or a motion: { frames }, each
    frame [ms on screen, rows], all frames the same size. lake and lake_bite
    hold one arm out to the left for the lake game, which draws its own rod
@@ -441,7 +441,7 @@ export const POSES = {
   },
 };
 
-/* Claude, the previous angler, retired: asleep on the pier beside MiniDan,
+/* Claude, the previous angler, retired: asleep on the pier beside the mascot,
    eyes shut, a small z above. C is var(--claude); w is the z. */
 export const CLAUDE = [
   '..............www...',

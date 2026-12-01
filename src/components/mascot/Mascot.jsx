@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react';
 import { POSES, PAL, CLAUDE } from './poses';
-import './MiniDan.css';
+import './Mascot.css';
 
 /* The character's own colours are tokens (see base.css) so they can be tuned
    in one place; prop colours (keyboard, ink) come from the kit. */
-const SELF = { B: 'var(--md-hood)', S: 'var(--md-body)', E: 'var(--md-eye)', I: 'var(--md-ink)' };
-const CLAUDE_FILL = { C: 'var(--claude, #d97757)', E: 'var(--md-eye)' };
+const SELF = { B: 'var(--mascot-hood)', S: 'var(--mascot-body)', E: 'var(--mascot-eye)', I: 'var(--mascot-ink)' };
+const CLAUDE_FILL = { C: 'var(--claude, #d97757)', E: 'var(--mascot-eye)' };
 
 /* Runs of one colour on a row become one rect. Eyes go in their own group
    (blink) and the rows from `still` down in another, so the idle breath moves
@@ -49,7 +49,7 @@ function parts(pose, i) {
       // Its legs are the rows with gaps between the feet.
       cache.set(key, build(rows, CLAUDE_FILL, rows.findIndex((r) => r.startsWith('..CC..CC'))));
     } else {
-      // MiniDan's arms are everything below the last hoodie row.
+      // The mascot's arms are everything below the last hoodie row.
       const lastHood = rows.reduce((last, r, y) => (r.includes('B') ? y : last), -1);
       cache.set(key, build(rows, SELF, lastHood >= 0 ? lastHood + 1 : -1));
     }
@@ -83,7 +83,7 @@ function useFrame(frames, on) {
 }
 
 /**
- * One MiniDan pose as crisp square pixels.
+ * One mascot pose as crisp square pixels.
  *
  * px       size of one pixel in CSS px
  * animate  a single pose gets a small idle loop (a one-pixel breath and a
@@ -91,7 +91,7 @@ function useFrame(frames, on) {
  *          and keeps the blink. Only worth it on the bigger sprites.
  * label    pass for a sprite that means something; omit for decoration.
  */
-export default function MiniDan({ pose = 'idle', px = 4, animate = false, label, className = '', style }) {
+export default function Mascot({ pose = 'idle', px = 4, animate = false, label, className = '', style }) {
   const frames = framesOf(pose);
   const motion = frames.length > 1;
   const step = useFrame(frames, animate);
@@ -104,7 +104,7 @@ export default function MiniDan({ pose = 'idle', px = 4, animate = false, label,
 
   return (
     <svg
-      className={`md ${animate ? 'md-anim' : ''} ${motion ? 'md-motion' : ''} ${className}`}
+      className={`mascot ${animate ? 'mascot-anim' : ''} ${motion ? 'mascot-motion' : ''} ${className}`}
       width={w * px}
       height={h * px}
       viewBox={`0 0 ${w} ${h}`}
@@ -115,9 +115,9 @@ export default function MiniDan({ pose = 'idle', px = 4, animate = false, label,
       style={style}
     >
       {arms}
-      <g className="md-body">
+      <g className="mascot-body">
         {body}
-        <g className="md-eyes">{eyes}</g>
+        <g className="mascot-eyes">{eyes}</g>
       </g>
     </svg>
   );

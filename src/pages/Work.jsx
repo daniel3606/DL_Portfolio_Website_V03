@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import MiniDan from '../components/minidan/MiniDan';
+import Mascot from '../components/mascot/Mascot';
 import Reveal from '../components/Reveal';
 import ProjectCard from '../components/work/ProjectCard';
 import LabList from '../components/work/LabList';
@@ -26,19 +26,19 @@ export default function Work() {
         <header className="work-head">
           <h1 className="h1 work-title">Work</h1>
           <div className="work-say">
-            <p className="work-lede md-say md-say--right">
+            <p className="work-lede mascot-say mascot-say--right">
               Products I have designed, built and shipped — two on the App Store, one open-source macOS app, and the
               experiments in between. The larger ones open into case studies that go from the product down to the
               code.
             </p>
-            <MiniDan pose="lookleft" px={7} animate />
+            <Mascot pose="lookleft" px={7} animate />
           </div>
         </header>
 
         <section className="work-tier" aria-labelledby="tier-featured">
           <div className="work-tier-head">
             <h2 className="eyebrow work-tier-title" id="tier-featured">
-              <MiniDan pose="typing" px={3} />
+              <Mascot pose="typing" px={3} />
               Featured
             </h2>
             <span className="label">{featured.length} projects</span>
@@ -55,7 +55,7 @@ export default function Work() {
         <section className="work-tier" aria-labelledby="tier-more">
           <div className="work-tier-head">
             <h2 className="eyebrow work-tier-title" id="tier-more">
-              <MiniDan pose="wink" px={3} />
+              <Mascot pose="wink" px={3} />
               More projects
             </h2>
             <span className="label">{more.length} projects</span>
@@ -72,7 +72,7 @@ export default function Work() {
         <section className="work-tier" id="lab" aria-labelledby="tier-lab">
           <div className="work-tier-head work-tier-head-plain">
             <h2 className="eyebrow work-tier-title" id="tier-lab">
-              <MiniDan pose="lookup" px={3} />
+              <Mascot pose="lookup" px={3} />
               Experiments
             </h2>
             <span className="label">{labProjects.length} builds</span>

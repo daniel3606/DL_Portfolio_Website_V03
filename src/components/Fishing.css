@@ -111,7 +111,7 @@
   color: var(--accent);
 }
 
-/* MiniDan and Claude: sprites laid over the grid. The engine sets their
+/* The mascot and Claude: sprites laid over the grid. The engine sets their
    position and size in grid cells every frame. */
 .lake-actor {
   position: absolute;
@@ -125,18 +125,18 @@
   display: none;
 }
 
-.lake-actor .md {
+.lake-actor .mascot {
   width: 100%;
   height: 100%;
 }
 
-/* A bite makes MiniDan hop: the body jumps a pixel, the arm stays on the rod. */
-.lake-md .lake-md-bite,
-.lake-md.is-bite .lake-md-calm {
+/* A bite makes the mascot hop: the body jumps a pixel, the arm stays on the rod. */
+.lake-mascot .lake-mascot-bite,
+.lake-mascot.is-bite .lake-mascot-calm {
   display: none;
 }
 
-.lake-md.is-bite .lake-md-bite {
+.lake-mascot.is-bite .lake-mascot-bite {
   display: block;
 }
 

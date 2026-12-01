@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { Link, useParams, Navigate } from 'react-router-dom';
-import MiniDan from '../components/minidan/MiniDan';
+import Mascot from '../components/mascot/Mascot';
 import Reveal from '../components/Reveal';
 import ProjectMedia from '../components/media/ProjectMedia';
 import Gallery from '../components/case/Gallery';
@@ -86,7 +86,7 @@ export default function ProjectDetail() {
 
         <div className="cs-title-row">
           <h1 className="display cs-title">{project.name}</h1>
-          {project.mascot ? <MiniDan pose={project.mascot} px={7} animate className="cs-mascot" /> : null}
+          {project.mascot ? <Mascot pose={project.mascot} px={7} animate className="cs-mascot" /> : null}
         </div>
 
         <div className="cs-head-foot">
@@ -143,10 +143,10 @@ export default function ProjectDetail() {
           ].map(([label, pose, text], i) => (
             <div className="cs-ov-item" key={label}>
               <span className="cs-ov-head">
-                <MiniDan pose={pose} px={5} animate style={{ '--md-delay': `${-i * 0.9}s` }} />
+                <Mascot pose={pose} px={5} animate style={{ '--mascot-delay': `${-i * 0.9}s` }} />
                 <span className="label">{label}</span>
               </span>
-              <p className="md-say md-say--up">{text}</p>
+              <p className="mascot-say mascot-say--up">{text}</p>
             </div>
           ))}
         </Reveal>
@@ -206,12 +206,12 @@ export default function ProjectDetail() {
                       <h3>{c.title}</h3>
                       <dl>
                         <dt className="label cs-ch-label">
-                          <MiniDan pose="deadpan" px={2} />
+                          <Mascot pose="deadpan" px={2} />
                           Problem
                         </dt>
                         <dd>{c.problem}</dd>
                         <dt className="label cs-ch-label">
-                          <MiniDan pose="typing" px={2} />
+                          <Mascot pose="typing" px={2} />
                           Approach
                         </dt>
                         <dd>{c.solution}</dd>

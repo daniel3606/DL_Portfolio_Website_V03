@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import MiniDan from '../components/minidan/MiniDan';
+import Mascot from '../components/mascot/Mascot';
 import Reveal from '../components/Reveal';
 import { profile } from '../data/profile';
 import { sendEmail } from '../utils/email';
@@ -47,7 +47,7 @@ export default function Contact() {
             <span className="eyebrow">Contact</span>
             <div className="contact-title-row">
               <h1 className="display contact-title">Let&rsquo;s talk.</h1>
-              <MiniDan pose="wave" px={7} animate className="contact-md" />
+              <Mascot pose="wave" px={7} animate className="contact-mascot" />
             </div>
             <p className="lede contact-lede">
               Engineering and product roles, a project, or just a coffee chat about shipping mobile — all worth a
