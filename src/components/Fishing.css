@@ -2,47 +2,27 @@
    The lake — the playable scene that opens the home page.
 
    Every colour here resolves to a shell token, so the scene follows the
-   warm-neutral palette and the theme toggle without a second set of values.
-   The one exception is the rarity ramp, which has to be hue to work at all;
-   both sets clear 4.5:1 on the surface they sit on.
+   warm-neutral palette. The one exception is the rarity ramp, which has to
+   be hue to work at all; it clears 4.5:1 on the surface it sits on.
    ========================================================================== */
 
 .lake {
-  /* Darker than they look like they need to be: on warm paper the waves are
-     thin 1px strokes at 11px type, and anything lighter reads as noise
-     rather than water. */
-  --sky: #79838a;
-  --deep: #49525a;
-  --fish: #626b72;
-  --claude: #c2603a;
-  --name: var(--ink);
-  --faded: rgba(34, 32, 28, 0.1);
-
-  /* Not a shell token and not theme-flipped: the character has dark eyes in
-     both appearances. Tying them to the paper made them white cut-outs on
-     light, which is a different character. */
-  --eye: #1c1a17;
-}
-
-[data-theme='dark'] .lake {
   --sky: #4a545c;
   --deep: #7d8b94;
   --fish: #9aa3aa;
   --claude: #e08a6a;
+  --name: var(--ink);
   --faded: rgba(239, 235, 228, 0.09);
+
+  /* Not a shell token: the character has dark eyes, never paper-coloured
+     cut-outs. */
+  --eye: #1c1a17;
 }
 
 /* Rarity reads as escalating log severity: notice, info, warn, then his own
    shipped work. Hue is never the only signal — the tag word and the pip
    count say the same thing. */
 .lake-pop {
-  --r-common: #5f666c;
-  --r-uncommon: #22734a;
-  --r-rare: #1f5fd0;
-  --r-legendary: #a8532b;
-}
-
-[data-theme='dark'] .lake-pop {
   --r-common: #9aa0a6;
   --r-uncommon: #5fc287;
   --r-rare: #6ba6f7;
@@ -150,7 +130,7 @@
   height: 100%;
 }
 
-/* A bite swaps MiniDan's face for the wide-eyed one. */
+/* A bite makes MiniDan hop: the body jumps a pixel, the arm stays on the rod. */
 .lake-md .lake-md-bite,
 .lake-md.is-bite .lake-md-calm {
   display: none;

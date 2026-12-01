@@ -62,20 +62,20 @@ const BITE_WINDOW = 2.6;
 const FIGHT_TIMEOUT = 7;
 const CAST_TIME = 0.75;
 
-/* The angler is MiniDan, with Claude (the previous angler) at half size
-   beside him on the pier. Both are drawn as square-pixel sprites laid over
+/* The angler is MiniDan, with Claude (the previous angler, now retired and
+   asleep) at half size beside it on the pier. Both are drawn as square-pixel sprites laid over
    the grid rather than as characters in it: a text cell is twice as tall as
-   it is wide, so a character grid cannot hold MiniDan's face. The engine
+   it is wide, so a character grid cannot hold a pixel face. The engine
    still reserves their cells, so waves and clouds never show through.
 
-   Footprints in grid cells. A sprite pixel is half a cell wide and a
-   quarter of a cell tall, so it stays square: MiniDan's 26 x 36 lake pose
-   is 13 x 9 cells, and Claude's 20 x 16 is 10 x 4. */
-const MD = { w: 13, h: 9 };
-const CL = { w: 10, h: 4, gap: 2 };
-/* The rod leaves MiniDan's outstretched left hand, pixels 1-2 across and
-   25-26 down. */
-const HAND = { x: 0, y: 6 };
+   Footprints in grid cells. MiniDan's pixels are one cell wide and half a
+   cell tall, so they stay square: the 13 x 10 lake pose is 13 x 5 cells.
+   Claude's are half a cell wide and a quarter tall: 20 x 20 is 10 x 5. */
+const MD = { w: 13, h: 5 };
+const CL = { w: 10, h: 5, gap: 2 };
+/* The rod leaves the arm MiniDan holds out to the left, pixels 0-1 across
+   and 6 down. */
+const HAND = { x: 0, y: 3 };
 const ROD_CLS = 'c-rod';
 
 /* Shadows under the surface. The ambient ones just make the lake look
