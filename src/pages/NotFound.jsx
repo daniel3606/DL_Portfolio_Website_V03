@@ -1,9 +1,12 @@
 import { Link } from 'react-router-dom';
+import Mascot from '../components/mascot/Mascot';
 
+/* The mascot gets startled, inks and vanishes, the way a real octopus does. */
 export default function NotFound() {
   return (
     <main className="page-top" style={{ minHeight: '58vh' }}>
       <div className="shell" style={{ paddingBottom: '140px' }}>
+        <Mascot pose="ink" px={8} animate style={{ marginBottom: 28 }} />
         <span className="eyebrow">404</span>
         <h1 className="display" style={{ marginTop: 20, maxWidth: '11ch' }}>
           That page doesn&rsquo;t exist.

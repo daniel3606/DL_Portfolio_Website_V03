@@ -8,8 +8,8 @@
       name="description"
       content="Daniel Lim is a software engineer studying CS at the University of Michigan, building mobile and web products end to end."
     />
-    <meta name="theme-color" content="#f7f5f2" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#171614" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#171614" />
+    <meta name="color-scheme" content="dark" />
 
     <meta property="og:type" content="website" />
     <meta property="og:title" content="Daniel Lim — Software Engineer &amp; Product" />
@@ -27,18 +27,6 @@
       href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Pixelify+Sans:wght@400..700&family=Silkscreen&display=swap"
       rel="stylesheet"
     />
-
-    <script>
-      // Apply the stored theme before first paint so there is no flash.
-      (function () {
-        try {
-          var stored = localStorage.getItem('dl-theme');
-          if (stored === 'light' || stored === 'dark') {
-            document.documentElement.setAttribute('data-theme', stored);
-          }
-        } catch (e) {}
-      })();
-    </script>
   </head>
   <body>
     <div id="root"></div>

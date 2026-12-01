@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { profile } from '../data/profile';
 import { caseStudies, labProjects } from '../data/projects';
-import MiniDan from './minidan/MiniDan';
+import Mascot from './mascot/Mascot';
 import './Nav.css';
 
 const LINKS = [
@@ -12,26 +12,6 @@ const LINKS = [
   { to: '/resume', label: 'Resume' },
   { to: '/contact', label: 'Contact' },
 ];
-
-function useTheme() {
-  const [theme, setTheme] = useState(() => {
-    if (typeof document === 'undefined') return 'light';
-    const stored = document.documentElement.getAttribute('data-theme');
-    if (stored) return stored;
-    return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-  });
-
-  useEffect(() => {
-    document.documentElement.setAttribute('data-theme', theme);
-    try {
-      localStorage.setItem('dl-theme', theme);
-    } catch {
-      /* storage can be unavailable in private windows */
-    }
-  }, [theme]);
-
-  return [theme, setTheme];
-}
 
 /* "Lab" is a section of the Work page, so it is only current when the URL
    says so; Work is current everywhere else under /work. */
@@ -69,27 +49,14 @@ function Links({ className, onPick }) {
   );
 }
 
-function ThemeSwitch({ theme, setTheme }) {
-  return (
-    <div className="nav-theme" role="group" aria-label="Appearance">
-      {['light', 'dark'].map((t) => (
-        <button key={t} type="button" aria-pressed={theme === t} onClick={() => setTheme(t)}>
-          {t}
-        </button>
-      ))}
-    </div>
-  );
-}
-
 /**
- * The rail. On a wide screen it is a fixed left column: MiniDan as the mark,
+ * The rail. On a wide screen it is a fixed left column: the mascot as the mark,
  * the pages, and the contact line that used to be the footer. Below 1024px it
  * folds into a top bar and a full-screen sheet.
  */
 export default function Nav() {
   const location = useLocation();
   const [open, setOpen] = useState(false);
-  const [theme, setTheme] = useTheme();
 
   useEffect(() => setOpen(false), [location.pathname, location.hash]);
 
@@ -104,8 +71,8 @@ export default function Nav() {
     <>
       <aside className="rail">
         <Link to="/" className="rail-brand" aria-label={`${profile.name}, home`}>
-          <MiniDan pose="idle" px={2} animate />
-          <span>minidan</span>
+          <Mascot pose="idle" px={5} animate />
+          <span>portfolio</span>
         </Link>
 
         <Links className="rail-links" />
@@ -119,14 +86,13 @@ export default function Nav() {
           <a href={profile.socials.github} target="_blank" rel="noreferrer">
             GitHub →
           </a>
-          <ThemeSwitch theme={theme} setTheme={setTheme} />
         </div>
       </aside>
 
       <header className={`topbar ${open ? 'is-open' : ''}`}>
         <Link to="/" className="topbar-brand" aria-label={`${profile.name}, home`}>
-          <MiniDan pose="idle" px={1} />
-          <span>minidan</span>
+          <Mascot pose="idle" px={3} />
+          <span>portfolio</span>
         </Link>
         <button
           type="button"
@@ -142,8 +108,8 @@ export default function Nav() {
       <div id="sheet" className={`nav-sheet ${open ? 'is-open' : ''}`} hidden={!open}>
         <Links className="sheet-links" onPick={() => setOpen(false)} />
         <div className="sheet-says">
-          <p className="md-say md-say--right">{profile.availability}.</p>
-          <MiniDan pose="wave" px={3} animate />
+          <p className="mascot-say mascot-say--right">{profile.availability}.</p>
+          <Mascot pose="wave" px={7} animate />
         </div>
         <div className="sheet-foot">
           <a className="sheet-mail" href={`mailto:${profile.email}`}>
@@ -157,7 +123,6 @@ export default function Nav() {
               GitHub →
             </a>
           </span>
-          <ThemeSwitch theme={theme} setTheme={setTheme} />
         </div>
       </div>
     </>

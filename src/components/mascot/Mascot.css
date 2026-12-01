@@ -1,27 +1,32 @@
-/* MiniDan sprites. The idle loop is deliberately tiny — one pixel of breath
+/* Mascot sprites. The idle loop is deliberately tiny — one pixel of breath
    and a blink every few seconds — so a page full of them reads as alive, not
    busy. Stepped timing keeps the motion on the pixel grid. */
 
-.md {
+.mascot {
   display: block;
   flex: none;
   overflow: visible;
   image-rendering: pixelated;
 }
 
-.md-anim .md-body {
-  animation: md-breathe 2.6s steps(1, end) infinite;
-  animation-delay: var(--md-delay, 0s);
+.mascot-anim .mascot-body {
+  animation: mascot-breathe 2.6s steps(1, end) infinite;
+  animation-delay: var(--mascot-delay, 0s);
 }
 
-.md-anim .md-eyes {
+/* A motion carries its own movement in its frames. */
+.mascot-anim.mascot-motion .mascot-body {
+  animation: none;
+}
+
+.mascot-anim .mascot-eyes {
   transform-box: fill-box;
   transform-origin: 50% 100%;
-  animation: md-blink 5.2s steps(1, end) infinite;
-  animation-delay: var(--md-delay, 0s);
+  animation: mascot-blink 5.2s steps(1, end) infinite;
+  animation-delay: var(--mascot-delay, 0s);
 }
 
-@keyframes md-breathe {
+@keyframes mascot-breathe {
   0%,
   100% {
     transform: translateY(0);
@@ -31,7 +36,7 @@
   }
 }
 
-@keyframes md-blink {
+@keyframes mascot-blink {
   0%,
   90%,
   100% {
@@ -45,7 +50,7 @@
 
 /* A comic speech bubble on the pixel grid: square corners, a 2px ink border
    and a stepped tail. */
-.md-say {
+.mascot-say {
   position: relative;
   padding: 14px 18px;
   border: 2px solid var(--ink);
@@ -56,9 +61,9 @@
   color: var(--ink);
 }
 
-/* The tail points at the speaker. Default: MiniDan stands to the left of the
+/* The tail points at the speaker. Default: the mascot stands to the left of the
    bubble, so the tail leaves the left edge near the bottom. */
-.md-say::after {
+.mascot-say::after {
   content: '';
   position: absolute;
   left: -14px;
@@ -70,14 +75,14 @@
 }
 
 /* Speaker on the right. */
-.md-say--right::after {
+.mascot-say--right::after {
   left: auto;
   right: -14px;
   transform: scaleX(-1);
 }
 
 /* Speaker above the bubble, to the left. */
-.md-say--up::after {
+.mascot-say--up::after {
   left: 16px;
   bottom: auto;
   top: -14px;
@@ -85,15 +90,15 @@
 }
 
 /* Speaker below the bubble (stacked layouts on phones). */
-.md-say--down::after {
+.mascot-say--down::after {
   left: 18px;
   bottom: -14px;
   transform: rotate(90deg);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .md-anim .md-body,
-  .md-anim .md-eyes {
+  .mascot-anim .mascot-body,
+  .mascot-anim .mascot-eyes {
     animation: none;
   }
 }

@@ -6,39 +6,38 @@
    only hue on the page. Per `branding.md › Best practices`: "Ensure branding
    always defers to content."
 
-   Every foreground/background pair below is verified at 4.5:1 or better in
-   both appearances (`accessibility.md › Vision`). Top contrast is capped
-   near 15:1 on purpose — #000 on #fff glares, and nothing here needs it.
+   The site is dark only. Every foreground/background pair below is
+   verified at 4.5:1 or better (`accessibility.md › Vision`). Top contrast is
+   capped near 15:1 on purpose, and nothing here needs more.
    ========================================================================== */
 
 :root {
-  /* Surfaces — warm neutrals. Never #ffffff: the paper carries a little
-     yellow so long reading sessions do not glare. */
-  --paper: #f7f5f2;
-  --paper-raised: #fdfcfa;
-  --paper-sunken: #efece6;
-  --paper-inverse: #22201c;
+  /* Surfaces — warm near-black neutrals. The site is dark only. */
+  --paper: #171614;
+  --paper-raised: #1e1c19;
+  --paper-sunken: #1e1c19;
+  --paper-inverse: #efebe4;
 
   /* Ink — every level clears 4.5:1 on paper. Top contrast is deliberately
-     ~15:1 rather than the 18:1 of pure black on pure white. */
-  --ink: #22201c; /* 14.98:1 */
-  --ink-2: #5b5750; /*  6.61:1 */
-  --ink-3: #736f66; /*  4.61:1 */
-  --ink-inverse: #f7f5f2;
+     ~15:1 rather than pure white on black. */
+  --ink: #efebe4; /* 15.23:1 */
+  --ink-2: #a8a298; /*  7.13:1 */
+  --ink-3: #8b857a; /*  4.94:1 */
+  --ink-inverse: #22201c;
 
-  --line: rgba(34, 32, 28, 0.13);
-  --line-soft: rgba(34, 32, 28, 0.07);
+  --line: rgba(239, 235, 228, 0.14);
+  --line-soft: rgba(239, 235, 228, 0.07);
 
   /* Interaction reads through weight, rule and ground — never hue alone
      (`accessibility.md › Vision`: "Convey information with more than color"). */
-  --focus: #22201c;
+  --focus: #efebe4;
 
   /* Set per project; the only colour the shell ever shows. */
   --wash: transparent;
 
-  --chrome: rgba(247, 245, 242, 0.86);
+  --chrome: rgba(23, 22, 20, 0.86);
 
-  /* Type — pixel faces to match the lake and MiniDan. Pixelify Sans carries
+  /* Type — pixel faces to match the lake and the mascot. Pixelify Sans carries
      headings and reading text; Silkscreen is the small-caps record layer.
      Real code (the lake grid, source excerpts) keeps a true monospace,
      because the grid's geometry depends on a fixed advance. */
@@ -46,14 +45,17 @@
   --font-mono: 'Silkscreen', ui-monospace, 'SF Mono', Menlo, monospace;
   --font-code: 'IBM Plex Mono', ui-monospace, 'SF Mono', SFMono-Regular, Menlo, monospace;
 
-  /* MiniDan. The hoodie is the site's one signature colour; the face and
-     eyes stay quiet. The accent is the hoodie, lifted on dark paper so text
-     in it still clears 4.5:1. */
-  --md-hood: #3b5998;
-  --md-face: #f3dcc6;
-  --md-eye: #25242b;
-  --accent: #3b5998;
-  --claude: #c2603a;
+  /* The mascot, an octopus in a hoodie (its name is not decided yet). The hoodie is the site's one signature
+     colour; the salmon body is the character's own and is not used for UI.
+     The accent is the hoodie, lifted so text in it still clears 4.5:1 on
+     the dark paper. The ink is slate, because near-black ink vanishes on
+     dark paper. */
+  --mascot-hood: #3b5998;
+  --mascot-body: #f4977f;
+  --mascot-eye: #25242b;
+  --mascot-ink: #4b4f5c;
+  --accent: #8ea5da;
+  --claude: #e08a6a;
 
   /* Radius — a consistent, quiet curve. Not pill, not square. */
   --r-sm: 6px;
@@ -70,29 +72,6 @@
   /* Motion */
   --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
-
-  color-scheme: light;
-}
-
-[data-theme='dark'] {
-  --paper: #171614;
-  --paper-raised: #1e1c19;
-  --paper-sunken: #1e1c19;
-  --paper-inverse: #efebe4;
-
-  --ink: #efebe4; /* 15.23:1 */
-  --ink-2: #a8a298; /*  7.13:1 */
-  --ink-3: #8b857a; /*  4.94:1 */
-  --ink-inverse: #22201c;
-
-  --line: rgba(239, 235, 228, 0.14);
-  --line-soft: rgba(239, 235, 228, 0.07);
-
-  --focus: #efebe4;
-  --chrome: rgba(23, 22, 20, 0.86);
-
-  --accent: #8ea5da;
-  --claude: #e08a6a;
 
   color-scheme: dark;
 }

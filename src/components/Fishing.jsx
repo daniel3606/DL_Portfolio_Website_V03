@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { catchRoster } from '../data/catch';
-import MiniDan from './minidan/MiniDan';
+import Mascot from './mascot/Mascot';
 import './Fishing.css';
 
 /* ==========================================================================
@@ -62,20 +62,20 @@ const BITE_WINDOW = 2.6;
 const FIGHT_TIMEOUT = 7;
 const CAST_TIME = 0.75;
 
-/* The angler is MiniDan, with Claude (the previous angler) at half size
-   beside him on the pier. Both are drawn as square-pixel sprites laid over
+/* The angler is the mascot, with Claude (the previous angler, now retired and
+   asleep) at half size beside it on the pier. Both are drawn as square-pixel sprites laid over
    the grid rather than as characters in it: a text cell is twice as tall as
-   it is wide, so a character grid cannot hold MiniDan's face. The engine
+   it is wide, so a character grid cannot hold a pixel face. The engine
    still reserves their cells, so waves and clouds never show through.
 
-   Footprints in grid cells. A sprite pixel is half a cell wide and a
-   quarter of a cell tall, so it stays square: MiniDan's 26 x 36 lake pose
-   is 13 x 9 cells, and Claude's 20 x 16 is 10 x 4. */
-const MD = { w: 13, h: 9 };
-const CL = { w: 10, h: 4, gap: 2 };
-/* The rod leaves MiniDan's outstretched left hand, pixels 1-2 across and
-   25-26 down. */
-const HAND = { x: 0, y: 6 };
+   Footprints in grid cells. The mascot's pixels are one cell wide and half a
+   cell tall, so they stay square: the 13 x 10 lake pose is 13 x 5 cells.
+   Claude's are half a cell wide and a quarter tall: 20 x 20 is 10 x 5. */
+const MASCOT = { w: 13, h: 5 };
+const CL = { w: 10, h: 5, gap: 2 };
+/* The rod leaves the arm the mascot holds out to the left, pixels 0-1 across
+   and 6 down. */
+const HAND = { x: 0, y: 3 };
 const ROD_CLS = 'c-rod';
 
 /* Shadows under the surface. The ambient ones just make the lake look
@@ -153,7 +153,7 @@ function iconHTML(ic, size) {
    The engine. Takes the mounted nodes, returns a teardown.
    -------------------------------------------------------------------------- */
 function startLake(els) {
-  const { grid, scene, state, tally, seen: seenEl, seenWrap, pop, popBox, stage, md, claude } = els;
+  const { grid, scene, state, tally, seen: seenEl, seenWrap, pop, popBox, stage, mascot, claude } = els;
   const CATCH = catchRoster;
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -221,10 +221,10 @@ function startLake(els) {
   function placeActors(ax, top, cx, deck) {
     const ox = grid.offsetLeft;
     const oy = grid.offsetTop;
-    md.style.transform = `translate(${ox + ax * cellW}px, ${oy + top * cellH}px)`;
-    md.style.width = `${MD.w * cellW}px`;
-    md.style.height = `${MD.h * cellH}px`;
-    md.classList.toggle('is-bite', mode === 'bite' || mode === 'fight');
+    mascot.style.transform = `translate(${ox + ax * cellW}px, ${oy + top * cellH}px)`;
+    mascot.style.width = `${MASCOT.w * cellW}px`;
+    mascot.style.height = `${MASCOT.h * cellH}px`;
+    mascot.classList.toggle('is-bite', mode === 'bite' || mode === 'fight');
     claude.hidden = !withClaude();
     claude.style.transform = `translate(${ox + cx * cellW}px, ${oy + (deck - CL.h) * cellH}px)`;
     claude.style.width = `${CL.w * cellW}px`;
@@ -342,7 +342,7 @@ function startLake(els) {
   // pair crowding the name on a phone.
   const withClaude = () => W >= 96;
   // Constant right margin whatever the figures' widths.
-  const anglerX = () => W - 6 - MD.w - (withClaude() ? CL.w + CL.gap : 0);
+  const anglerX = () => W - 6 - MASCOT.w - (withClaude() ? CL.w + CL.gap : 0);
   const lerp = (a, b, p) => a + (b - a) * Math.max(0, Math.min(1, p));
 
   /* Elevation of the rod above horizontal, in degrees. The cast is a windup
@@ -358,7 +358,7 @@ function startLake(els) {
   }
   function handPos() {
     const deck = HORIZON - 1;
-    const top = deck - MD.h;
+    const top = deck - MASCOT.h;
     // The body leans forward through the forward half of the swing.
     let lean = 0;
     if (mode === 'cast') lean = (t - modeAt) / CAST_TIME < 0.34 ? 1 : -1;
@@ -462,10 +462,10 @@ function startLake(els) {
 
     // Reserve the figures' cells so nothing in the grid shows through the
     // gaps in the sprites (between the feet, around the hood).
-    for (let by = 0; by < MD.h; by++) {
-      for (let bx = -1; bx <= MD.w; bx++) put(ax + bx, top + by, ' ', '');
+    for (let by = 0; by < MASCOT.h; by++) {
+      for (let bx = -1; bx <= MASCOT.w; bx++) put(ax + bx, top + by, ' ', '');
     }
-    const cx = anglerX() + MD.w + CL.gap;
+    const cx = anglerX() + MASCOT.w + CL.gap;
     if (withClaude()) {
       for (let by = deck - CL.h; by < deck; by++) {
         for (let bx = 0; bx < CL.w; bx++) put(cx + bx, by, ' ', '');
@@ -756,7 +756,7 @@ export default function Fishing() {
     pop: useRef(null),
     popBox: useRef(null),
     stage: useRef(null),
-    md: useRef(null),
+    mascot: useRef(null),
     claude: useRef(null),
   };
 
@@ -782,12 +782,12 @@ export default function Fishing() {
           {/* The grid is decoration; the live region below is what a screen
               reader follows, so the art itself stays out of the tree. */}
           <pre className="lake-grid" ref={refs.grid} aria-hidden="true" />
-          <span className="lake-actor lake-md" ref={refs.md} aria-hidden="true">
-            <MiniDan pose="lake" px={1} animate className="lake-md-calm" />
-            <MiniDan pose="lake_bite" px={1} className="lake-md-bite" />
+          <span className="lake-actor lake-mascot" ref={refs.mascot} aria-hidden="true">
+            <Mascot pose="lake" px={1} animate className="lake-mascot-calm" />
+            <Mascot pose="lake_bite" px={1} className="lake-mascot-bite" />
           </span>
           <span className="lake-actor lake-claude" ref={refs.claude} aria-hidden="true">
-            <MiniDan pose="claude" px={1} animate style={{ '--md-delay': '-1.3s' }} />
+            <Mascot pose="claude" px={1} animate style={{ '--mascot-delay': '-1.3s' }} />
           </span>
           <span className="lake-sr">
             Cast a line into the lake. Click, or press Enter, to play.

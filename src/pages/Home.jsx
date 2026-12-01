@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import Fishing from '../components/Fishing';
 import Reveal from '../components/Reveal';
-import MiniDan from '../components/minidan/MiniDan';
+import Mascot from '../components/mascot/Mascot';
 import ProjectExplainer from '../components/work/ProjectExplainer';
 import { Arrow } from '../components/work/meta';
 import { featured, caseStudies, labProjects } from '../data/projects';
@@ -9,8 +9,8 @@ import { profile } from '../data/profile';
 import './Home.css';
 
 /**
- * The lake, then the work, then a way to say hi. MiniDan fishes in the lake
- * and explains each featured project in his own speech bubble.
+ * The lake, then the work, then a way to say hi. The mascot fishes in the lake
+ * and explains each featured project in its own speech bubble.
  */
 export default function Home() {
   const total = caseStudies.length + labProjects.length;
@@ -31,7 +31,7 @@ export default function Home() {
         <div className="shell">
           <div className="index-head">
             <span className="index-label">
-              <MiniDan pose="typing" px={1.5} />
+              <Mascot pose="typing" px={3} />
               <span className="eyebrow">Selected work</span>
             </span>
             <Link to="/work" className="index-all">
@@ -56,7 +56,7 @@ export default function Home() {
 
           <Reveal className="home-more">
             <Link to="/work" className="home-more-link">
-              <MiniDan pose="walk" px={1.5} animate />
+              <Mascot pose="walk" px={3} animate />
               See every project, including the experiments
               <Arrow dir="right" />
             </Link>
@@ -74,9 +74,9 @@ export default function Home() {
               {profile.email}
             </a>
           </div>
-          <div className="home-hi-md">
-            <p className="md-say md-say--right">{profile.availability}.</p>
-            <MiniDan pose="laughing" px={3} animate />
+          <div className="home-hi-mascot">
+            <p className="mascot-say mascot-say--right">{profile.availability}.</p>
+            <Mascot pose="jump" px={7} animate />
           </div>
         </div>
       </section>

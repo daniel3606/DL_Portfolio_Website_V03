@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import MiniDan from '../minidan/MiniDan';
+import Mascot from '../mascot/Mascot';
 import ProjectMedia from '../media/ProjectMedia';
 import { Arrow, StatusTag, TechList } from './meta';
 import './work.css';
@@ -34,7 +34,7 @@ export default function ProjectCard({ project, variant = 'card', index, eager = 
           </div>
 
           <h3 className="pcard-name">
-            {project.mascot ? <MiniDan pose={project.mascot} px={1} /> : null}
+            {project.mascot ? <Mascot pose={project.mascot} px={2} /> : null}
             {project.name}
           </h3>
           <p className="pcard-summary">{project.summary}</p>
