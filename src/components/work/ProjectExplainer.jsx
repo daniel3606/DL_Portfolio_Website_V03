@@ -28,7 +28,7 @@ export default function ProjectExplainer({ project, index, flip = false, eager =
         </p>
 
         <div className="px-say">
-          <Mascot pose={project.mascot || 'idle'} px={5} animate style={{ '--mascot-delay': `${-index * 0.7}s` }} />
+          <Mascot pose={project.mascot || 'default'} px={1.5} animate style={{ '--mascot-delay': `${-index * 0.7}s` }} />
           <p className="mascot-say">{project.summary}</p>
         </div>
 

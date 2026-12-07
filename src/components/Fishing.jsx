@@ -68,14 +68,14 @@ const CAST_TIME = 0.75;
    it is wide, so a character grid cannot hold a pixel face. The engine
    still reserves their cells, so waves and clouds never show through.
 
-   Footprints in grid cells. The mascot's pixels are one cell wide and half a
-   cell tall, so they stay square: the 13 x 10 lake pose is 13 x 5 cells.
-   Claude's are half a cell wide and a quarter tall: 20 x 20 is 10 x 5. */
-const MASCOT = { w: 13, h: 5 };
+   Footprints in grid cells. Both sprites use pixels half a cell wide and a
+   quarter tall, so they stay square: the 20 x 32 seated angler is 10 x 8
+   cells, the 20 x 20 Claude 10 x 5. */
+const MASCOT = { w: 10, h: 8 };
 const CL = { w: 10, h: 5, gap: 2 };
-/* The rod leaves the arm the mascot holds out to the left, pixels 0-1 across
-   and 6 down. */
-const HAND = { x: 0, y: 3 };
+/* The rod leaves the hand the angler holds out to the left: pixel (1, 23),
+   so cell (0, 5). */
+const HAND = { x: 0, y: 5 };
 const ROD_CLS = 'c-rod';
 
 /* Shadows under the surface. The ambient ones just make the lake look
@@ -784,7 +784,7 @@ export default function Fishing() {
           <pre className="lake-grid" ref={refs.grid} aria-hidden="true" />
           <span className="lake-actor lake-mascot" ref={refs.mascot} aria-hidden="true">
             <Mascot pose="lake" px={1} animate className="lake-mascot-calm" />
-            <Mascot pose="lake_bite" px={1} className="lake-mascot-bite" />
+            <Mascot pose="lakeBite" px={1} className="lake-mascot-bite" />
           </span>
           <span className="lake-actor lake-claude" ref={refs.claude} aria-hidden="true">
             <Mascot pose="claude" px={1} animate style={{ '--mascot-delay': '-1.3s' }} />

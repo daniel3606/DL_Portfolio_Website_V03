@@ -71,7 +71,7 @@ export default function Nav() {
     <>
       <aside className="rail">
         <Link to="/" className="rail-brand" aria-label={`${profile.name}, home`}>
-          <Mascot pose="idle" px={5} animate />
+          <Mascot pose="head" px={2} animate />
           <span>portfolio</span>
         </Link>
 
@@ -91,7 +91,7 @@ export default function Nav() {
 
       <header className={`topbar ${open ? 'is-open' : ''}`}>
         <Link to="/" className="topbar-brand" aria-label={`${profile.name}, home`}>
-          <Mascot pose="idle" px={3} />
+          <Mascot pose="head" px={1.5} />
           <span>portfolio</span>
         </Link>
         <button
@@ -109,7 +109,7 @@ export default function Nav() {
         <Links className="sheet-links" onPick={() => setOpen(false)} />
         <div className="sheet-says">
           <p className="mascot-say mascot-say--right">{profile.availability}.</p>
-          <Mascot pose="wave" px={7} animate />
+          <Mascot pose="coffee" px={2} animate />
         </div>
         <div className="sheet-foot">
           <a className="sheet-mail" href={`mailto:${profile.email}`}>
