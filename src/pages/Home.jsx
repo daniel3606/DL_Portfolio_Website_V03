@@ -31,7 +31,7 @@ export default function Home() {
         <div className="shell">
           <div className="index-head">
             <span className="index-label">
-              <Mascot pose="typing" px={3} />
+              <Mascot pose="head" px={1} />
               <span className="eyebrow">Selected work</span>
             </span>
             <Link to="/work" className="index-all">
@@ -56,7 +56,7 @@ export default function Home() {
 
           <Reveal className="home-more">
             <Link to="/work" className="home-more-link">
-              <Mascot pose="walk" px={3} animate />
+              <Mascot pose="headRight" px={1} animate />
               See every project, including the experiments
               <Arrow dir="right" />
             </Link>
@@ -76,7 +76,7 @@ export default function Home() {
           </div>
           <div className="home-hi-mascot">
             <p className="mascot-say mascot-say--right">{profile.availability}.</p>
-            <Mascot pose="jump" px={7} animate />
+            <Mascot pose="coffee" px={2} animate />
           </div>
         </div>
       </section>

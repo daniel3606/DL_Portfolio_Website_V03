@@ -86,7 +86,7 @@ export default function ProjectDetail() {
 
         <div className="cs-title-row">
           <h1 className="display cs-title">{project.name}</h1>
-          {project.mascot ? <Mascot pose={project.mascot} px={7} animate className="cs-mascot" /> : null}
+          {project.mascot ? <Mascot pose={project.mascot} px={2} animate className="cs-mascot" /> : null}
         </div>
 
         <div className="cs-head-foot">
@@ -137,13 +137,13 @@ export default function ProjectDetail() {
         {/* Level 2 — Overview -------------------------------------------- */}
         <Reveal as="section" className="cs-overview" id="overview" aria-label="Overview">
           {[
-            ['Problem', 'deadpan', project.overview.problem],
-            ['What I built', 'lookup', project.overview.solution],
-            ['My role', 'typing', project.overview.role],
+            ['Problem', 'deepThinking', project.overview.problem],
+            ['What I built', 'appDeveloper', project.overview.solution],
+            ['My role', 'coding', project.overview.role],
           ].map(([label, pose, text], i) => (
             <div className="cs-ov-item" key={label}>
               <span className="cs-ov-head">
-                <Mascot pose={pose} px={5} animate style={{ '--mascot-delay': `${-i * 0.9}s` }} />
+                <Mascot pose={pose} px={1.5} animate style={{ '--mascot-delay': `${-i * 0.9}s` }} />
                 <span className="label">{label}</span>
               </span>
               <p className="mascot-say mascot-say--up">{text}</p>
@@ -206,12 +206,12 @@ export default function ProjectDetail() {
                       <h3>{c.title}</h3>
                       <dl>
                         <dt className="label cs-ch-label">
-                          <Mascot pose="deadpan" px={2} />
+                          <Mascot pose="head" px={1} />
                           Problem
                         </dt>
                         <dd>{c.problem}</dd>
                         <dt className="label cs-ch-label">
-                          <Mascot pose="typing" px={2} />
+                          <Mascot pose="headRight" px={1} />
                           Approach
                         </dt>
                         <dd>{c.solution}</dd>

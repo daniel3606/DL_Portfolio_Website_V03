@@ -45,15 +45,9 @@
   --font-mono: 'Silkscreen', ui-monospace, 'SF Mono', Menlo, monospace;
   --font-code: 'IBM Plex Mono', ui-monospace, 'SF Mono', SFMono-Regular, Menlo, monospace;
 
-  /* The mascot, an octopus in a hoodie (its name is not decided yet). The hoodie is the site's one signature
-     colour; the salmon body is the character's own and is not used for UI.
-     The accent is the hoodie, lifted so text in it still clears 4.5:1 on
-     the dark paper. The ink is slate, because near-black ink vanishes on
-     dark paper. */
-  --mascot-hood: #3b5998;
-  --mascot-body: #f4977f;
-  --mascot-eye: #25242b;
-  --mascot-ink: #4b4f5c;
+  /* The accent is a soft blue, lifted so text in it still clears 4.5:1 on
+     the dark paper. The character's own colours live in its sprite palette
+     (components/mascot/poses.js). */
   --accent: #8ea5da;
   --claude: #e08a6a;
 

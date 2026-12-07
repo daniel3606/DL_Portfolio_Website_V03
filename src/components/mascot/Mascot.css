@@ -1,6 +1,6 @@
-/* Mascot sprites. The idle loop is deliberately tiny — one pixel of breath
-   and a blink every few seconds — so a page full of them reads as alive, not
-   busy. Stepped timing keeps the motion on the pixel grid. */
+/* Character sprites. The only idle motion is a blink every few seconds, so a
+   page full of them reads as alive, not busy. Stepped timing keeps it on the
+   pixel grid. */
 
 .mascot {
   display: block;
@@ -9,31 +9,11 @@
   image-rendering: pixelated;
 }
 
-.mascot-anim .mascot-body {
-  animation: mascot-breathe 2.6s steps(1, end) infinite;
-  animation-delay: var(--mascot-delay, 0s);
-}
-
-/* A motion carries its own movement in its frames. */
-.mascot-anim.mascot-motion .mascot-body {
-  animation: none;
-}
-
 .mascot-anim .mascot-eyes {
   transform-box: fill-box;
   transform-origin: 50% 100%;
   animation: mascot-blink 5.2s steps(1, end) infinite;
   animation-delay: var(--mascot-delay, 0s);
-}
-
-@keyframes mascot-breathe {
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(1px);
-  }
 }
 
 @keyframes mascot-blink {
@@ -97,7 +77,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .mascot-anim .mascot-body,
   .mascot-anim .mascot-eyes {
     animation: none;
   }

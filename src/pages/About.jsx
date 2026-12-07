@@ -7,10 +7,10 @@ import './About.css';
 
 /* A real sequence, so it earns its numbering. */
 const PROCESS = [
-  { step: 'Define', pose: 'lookup', body: 'Problem, user, scope, success metric, and what this deliberately will not do.' },
-  { step: 'Design', pose: 'deadpan', body: 'Figma at real fidelity, including the states that break things — empty, loading, error.' },
-  { step: 'Build', pose: 'typing', body: 'TypeScript across web and native, schema-first, access control at the database.' },
-  { step: 'Refine', pose: 'jump', body: 'Watch real usage, cut what nobody touches, fix what only breaks on device.' },
+  { step: 'Define', pose: 'brainstorming', body: 'Problem, user, scope, success metric, and what this deliberately will not do.' },
+  { step: 'Design', pose: 'uiDesigner', body: 'Figma at real fidelity, including the states that break things — empty, loading, error.' },
+  { step: 'Build', pose: 'coding', body: 'TypeScript across web and native, schema-first, access control at the database.' },
+  { step: 'Refine', pose: 'debugging', body: 'Watch real usage, cut what nobody touches, fix what only breaks on device.' },
 ];
 
 const FACTS = [
@@ -28,7 +28,7 @@ export default function About() {
           <Reveal className="about-head-grid">
             <div>
               <span className="about-hi">
-                <Mascot pose="sleepy" px={5} animate />
+                <Mascot pose="headGlasses" px={2} animate />
                 <span className="eyebrow">About</span>
               </span>
               <h1 className="h1 about-title">I Design, Build, and Ship.</h1>
@@ -62,7 +62,7 @@ export default function About() {
             {PROCESS.map((p, i) => (
               <Reveal className="process-step" key={p.step} delay={i * 0.06}>
                 <span className="process-top">
-                  <Mascot pose={p.pose} px={4} animate style={{ '--mascot-delay': `${-i * 0.8}s` }} />
+                  <Mascot pose={p.pose} px={1.5} animate style={{ '--mascot-delay': `${-i * 0.8}s` }} />
                   <span className="label process-num">{String(i + 1).padStart(2, '0')}</span>
                 </span>
                 <h3 className="h3 process-name">{p.step}</h3>

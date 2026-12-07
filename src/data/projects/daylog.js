@@ -13,7 +13,7 @@ const d = (src, alt) => shot(src, 720, 1565, alt);
 export default {
   slug: 'daylog',
   name: 'DayLog',
-  mascot: 'idle',
+  mascot: 'takingNotes',
   tier: 'more',
   kind: 'iOS app',
   year: '2026',

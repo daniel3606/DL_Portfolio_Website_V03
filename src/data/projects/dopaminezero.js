@@ -10,7 +10,7 @@ import { phone, wide } from './shot.js';
 export default {
   slug: 'dopamine-zero',
   name: 'Dopamine Zero',
-  mascot: 'sleepy',
+  mascot: 'freedom',
   tier: 'featured',
   kind: 'iOS app',
   year: '2026',
