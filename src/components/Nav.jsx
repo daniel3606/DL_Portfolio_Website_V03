@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { profile } from '../data/profile';
 import { caseStudies, labProjects } from '../data/projects';
-import Mascot from './mascot/Mascot';
+import Mascot, { NAME } from './mascot/Mascot';
 import './Nav.css';
 
 const LINKS = [
@@ -50,7 +50,7 @@ function Links({ className, onPick }) {
 }
 
 /**
- * The rail. On a wide screen it is a fixed left column: the mascot as the mark,
+ * The rail. On a wide screen it is a fixed left column: 3606 as the mark,
  * the pages, and the contact line that used to be the footer. Below 1024px it
  * folds into a top bar and a full-screen sheet.
  */
@@ -71,7 +71,7 @@ export default function Nav() {
     <>
       <aside className="rail">
         <Link to="/" className="rail-brand" aria-label={`${profile.name}, home`}>
-          <Mascot pose="head" px={2} animate />
+          <Mascot pose="head" px={2} animate label={NAME} />
           <span>portfolio</span>
         </Link>
 
@@ -91,7 +91,7 @@ export default function Nav() {
 
       <header className={`topbar ${open ? 'is-open' : ''}`}>
         <Link to="/" className="topbar-brand" aria-label={`${profile.name}, home`}>
-          <Mascot pose="head" px={1.5} />
+          <Mascot pose="head" px={1.5} label={NAME} />
           <span>portfolio</span>
         </Link>
         <button

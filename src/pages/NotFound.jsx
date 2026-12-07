@@ -1,12 +1,12 @@
 import { Link } from 'react-router-dom';
-import Mascot from '../components/mascot/Mascot';
+import Mascot, { NAME } from '../components/mascot/Mascot';
 
-/* The character stops to think about where that page went. */
+/* 3606 stops to think about where that page went. */
 export default function NotFound() {
   return (
     <main className="page-top" style={{ minHeight: '58vh' }}>
       <div className="shell" style={{ paddingBottom: '140px' }}>
-        <Mascot pose="deepThinking" px={2.5} animate style={{ marginBottom: 28 }} />
+        <Mascot pose="deepThinking" px={2.5} animate label={`${NAME}, thinking`} style={{ marginBottom: 28 }} />
         <span className="eyebrow">404</span>
         <h1 className="display" style={{ marginTop: 20, maxWidth: '11ch' }}>
           That page doesn&rsquo;t exist.
