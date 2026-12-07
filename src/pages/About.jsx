@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import Mascot from '../components/mascot/Mascot';
+import Mascot, { NAME } from '../components/mascot/Mascot';
 import Reveal from '../components/Reveal';
 import { profile, disciplines, education, skills } from '../data/profile';
 import headshot from '../assets/brand/headshot.jpeg';
@@ -28,11 +28,15 @@ export default function About() {
           <Reveal className="about-head-grid">
             <div>
               <span className="about-hi">
-                <Mascot pose="headGlasses" px={2} animate />
+                <Mascot pose="headGlasses" px={2} animate label={NAME} />
                 <span className="eyebrow">About</span>
               </span>
               <h1 className="h1 about-title">I Design, Build, and Ship.</h1>
               <p className="lede about-lede">{profile.intro}</p>
+              <p className="about-alter">
+                The one in the glasses is {NAME}, my pixel alter ego. You&rsquo;ll find it across this
+                site, on my GitHub and in my terminal.
+              </p>
             </div>
 
             <div className="about-portrait">

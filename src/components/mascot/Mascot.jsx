@@ -1,6 +1,9 @@
 import { POSES, PAL, CLAUDE } from './poses';
 import './Mascot.css';
 
+/* The character's name. */
+export const NAME = '3606';
+
 const CLAUDE_FILL = { C: 'var(--claude, #d97757)', E: '#25242b' };
 
 /* Runs of one colour on a row become one rect. Eye pixels (E) go in their own
@@ -38,6 +41,7 @@ function parts(pose) {
  * px       size of one pixel in CSS px
  * animate  blink every few seconds. Only worth it on the bigger sprites.
  * label    pass for a sprite that means something; omit for decoration.
+ *          It also shows as the hover tooltip.
  */
 export default function Mascot({ pose = 'default', px = 2, animate = false, label, className = '', style }) {
   const rows = pose === 'claude' ? CLAUDE : POSES[pose] || POSES.default;
@@ -57,6 +61,7 @@ export default function Mascot({ pose = 'default', px = 2, animate = false, labe
       aria-hidden={label ? undefined : true}
       style={style}
     >
+      {label ? <title>{label}</title> : null}
       {body}
       <g className="mascot-eyes">{eyes}</g>
     </svg>
