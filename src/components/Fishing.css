@@ -92,6 +92,13 @@
 .lake .c-fish {
   color: var(--fish);
 }
+/* A fish still deep in the water, fading in as it rises toward the float. */
+.lake .c-shade1 {
+  color: color-mix(in srgb, var(--fish) 30%, transparent);
+}
+.lake .c-shade2 {
+  color: color-mix(in srgb, var(--fish) 62%, transparent);
+}
 .lake .c-claude {
   color: var(--claude);
 }
