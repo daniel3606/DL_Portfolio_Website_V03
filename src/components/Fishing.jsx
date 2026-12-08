@@ -60,7 +60,21 @@ const TIER = {
 /* Generous on purpose: this is a toy on a portfolio, not a reflex test. */
 const BITE_WINDOW = 2.6;
 const FIGHT_TIMEOUT = 7;
-const CAST_TIME = 0.75;
+
+/* The cast, in seconds. The rod loads back over the shoulder, snaps forward,
+   lets the lure go early in the snap, and the lure flies the rest of the way
+   on an arc. Every phase eases, so it reads as one throw, not three poses. */
+const WINDUP = 0.42;
+const WHIP = 0.16;
+const RELEASE = WINDUP + 0.07;
+const FLIGHT = 0.68;
+const CAST_TIME = RELEASE + FLIGHT;
+/* After the lure lands: the splash settles, a fish swims up out of the deep,
+   then noses the float twice before it takes it. Striking during the nibbles
+   spooks it, so they are both the tell and the trap. */
+const SETTLE = 0.45;
+const NIBBLE = 1.3;
+const ROD_LEN = 10;
 
 /* The angler is the mascot, with Claude (the previous angler, now retired and
    asleep) at half size beside it on the pier. Both are drawn as square-pixel sprites laid over
@@ -80,8 +94,12 @@ const ROD_CLS = 'c-rod';
 
 /* Shadows under the surface. The ambient ones just make the lake look
    occupied; a separate one swims in to meet the float while you wait, so the
-   bite is something you watch coming rather than a surprise. */
+   bite is something you watch coming rather than a surprise. The tail is the
+   first character of a right-facing fish and the last of a left-facing one;
+   it flicks between two glyphs so the fish swim instead of slide. */
 const FISH_ART = { r: ['><>', '>))>', '>-=))>'], l: ['<><', '<((<', '<((=-<'] };
+const SUITOR_ART = { r: ">((('>", l: "<')))<" };
+const TAIL = { r: '}', l: '{' };
 const SHADOWS = [
   { depth: 5, speed: 3.4, size: 0, dir: -1 },
   { depth: 9, speed: 2.0, size: 1, dir: 1 },
@@ -315,7 +333,9 @@ function startLake(els) {
   let biteAt = 0;
   let bobX = 0;
   let bobY = 0;
-  let castFrom = 0;
+  let suitor = null; // the fish coming for the float this cast
+  let flee = null; // that fish darting off after a miss
+  let nibbling = false;
   let caught = 0;
   let seen = {};
   let fightAt = 0;
@@ -343,26 +363,117 @@ function startLake(els) {
   const withClaude = () => W >= 96;
   // Constant right margin whatever the figures' widths.
   const anglerX = () => W - 6 - MASCOT.w - (withClaude() ? CL.w + CL.gap : 0);
-  const lerp = (a, b, p) => a + (b - a) * Math.max(0, Math.min(1, p));
+  const clamp01 = (p) => Math.max(0, Math.min(1, p));
+  const lerp = (a, b, p) => a + (b - a) * clamp01(p);
+  const easeInOut = (p) => 0.5 - Math.cos(Math.PI * clamp01(p)) / 2;
+  const easeOut = (p) => 1 - (1 - clamp01(p)) ** 3;
 
-  /* Elevation of the rod above horizontal, in degrees. The cast is a windup
-     back past vertical, then a whip forward — that swing is the whole tell
-     that the angler threw something. */
-  function rodElevation() {
+  /* The rod at a moment: elevation above horizontal in degrees (past 90 is
+     back over the shoulder), how far the body leans in cells, and how much
+     the tip droops under load. Lean moves in half cells, one sprite pixel, so
+     the figure stays on its own pixel grid. */
+  function rodPose(time) {
     if (mode === 'cast') {
-      const p = (t - modeAt) / CAST_TIME;
-      return p < 0.34 ? lerp(56, 88, p / 0.34) : lerp(88, 17, (p - 0.34) / 0.66);
+      const u = Math.max(0, time - modeAt);
+      if (u < WINDUP) {
+        const p = u / WINDUP;
+        return { e: lerp(48, 118, easeInOut(p)), lean: p > 0.35 ? 0.5 : 0, droop: 0 };
+      }
+      if (u < WINDUP + WHIP) {
+        return { e: lerp(118, 18, easeOut((u - WINDUP) / WHIP)), lean: -0.5, droop: 0 };
+      }
+      // Past the snap the rod overshoots and settles like something springy.
+      const s = u - WINDUP - WHIP;
+      return { e: 30 - 12 * Math.exp(-s * 5) * Math.cos(s * 13), lean: s < 0.3 ? -0.5 : 0, droop: -2 };
     }
-    if (mode === 'wait' || mode === 'bite') return 28;
-    return 56;
+    if (mode === 'wait') {
+      const nib = suitorAt()?.nib ? -7 : 0;
+      return { e: 30 + Math.sin(time * 1.3), lean: 0, droop: -3 + nib };
+    }
+    if (mode === 'bite') return { e: 26, lean: 0.5, droop: -20 + Math.sin(time * 31) * 7 };
+    if (mode === 'fight') return { e: 40, lean: 0.5, droop: -32 + Math.sin(time * 23) * 5 };
+    return { e: 48 + Math.sin(time * 0.9) * 1.5, lean: 0, droop: -2 };
   }
-  function handPos() {
+
+  /* The rod as a polyline from hand to tip. It bends against its own motion,
+     so the tip trails the snap forward and whips through after, which is most
+     of what makes the throw feel like it has weight. */
+  function rodAt(time) {
+    const p = rodPose(time);
+    const v = (p.e - rodPose(time - 0.04).e) / 0.04;
+    const bend = Math.max(-30, Math.min(30, -v * 0.035)) + p.droop;
     const deck = HORIZON - 1;
     const top = deck - MASCOT.h;
-    // The body leans forward through the forward half of the swing.
-    let lean = 0;
-    if (mode === 'cast') lean = (t - modeAt) / CAST_TIME < 0.34 ? 1 : -1;
-    return { x: anglerX() + HAND.x + lean, y: top + HAND.y, top, lean, deck };
+    let x = anglerX() + HAND.x + p.lean;
+    let y = top + HAND.y;
+    const pts = [{ x, y }];
+    const N = 20;
+    for (let i = 1; i <= N; i++) {
+      const s = i / N;
+      // Bend grows toward the tip; the butt stays straight in the hand.
+      const a = ((p.e + bend * s * s) * Math.PI) / 180;
+      // A cell is about twice as tall as it is wide, so the horizontal step is
+      // doubled to keep the drawn angle looking like the angle we asked for.
+      x -= ((2 * ROD_LEN) / N) * Math.cos(a);
+      y -= (ROD_LEN / N) * Math.sin(a);
+      pts.push({ x, y });
+    }
+    return { pts, tip: pts[N], lean: p.lean, top, deck };
+  }
+
+  /* Where the lure is. Before the release it hangs off the tip a beat behind
+     it, so it swings with the windup; after, it flies an arc to the float. */
+  function hanging(time) {
+    const tip = rodAt(time - 0.1).tip;
+    return { x: tip.x, y: tip.y + 3 };
+  }
+  function castPath(p) {
+    const from = hanging(modeAt + RELEASE);
+    return {
+      x: from.x + (bobX - from.x) * p,
+      y: from.y + (bobY - from.y) * p - 24 * p * (1 - p),
+    };
+  }
+
+  /* The fish that wants the float. It rises out of the deep from one side,
+     fading in as it comes up, parks beside the float, nibbles, and on the
+     bite lunges under it and thrashes. Returns null while it is not in play. */
+  function suitorAt() {
+    if (!suitor) return null;
+    const d = suitor.dir;
+    const len = SUITOR_ART.r.length;
+    // Nose two cells shy of the float.
+    const hoverX = d > 0 ? bobX - 1 - len : bobX + 2;
+    const hoverY = bobY + 1;
+    if (mode === 'wait') {
+      const s = t - modeAt;
+      const approach = Math.max(0.6, biteAt - modeAt - SETTLE - NIBBLE);
+      const q = (s - SETTLE) / approach;
+      if (q < 0) return null;
+      if (q < 1) {
+        return {
+          x: lerp(hoverX - d * 30, hoverX, easeInOut(q)),
+          y: Math.round(lerp(suitor.y0, hoverY, easeOut(q * 1.2))),
+          d,
+          cls: q < 0.25 ? 'c-shade1' : q < 0.5 ? 'c-shade2' : 'c-fish',
+        };
+      }
+      const n = s - SETTLE - approach;
+      const nib = (n > 0.3 && n < 0.48) || (n > 0.85 && n < 1.03);
+      return { x: hoverX + (nib ? d : 0), y: hoverY, d, cls: 'c-fish', nib };
+    }
+    if (mode === 'bite' || mode === 'fight') {
+      // Thrashing: it faces back and forth under the float every few frames.
+      const flip = Math.floor(t * 9) % 2 === 1;
+      return { x: hoverX + 2 * d + (flip ? d : 0), y: hoverY, d: flip ? -d : d, cls: 'c-fish' };
+    }
+    return null;
+  }
+  /* A miss: the fish turns tail and bolts, and the float pops a ring. */
+  function spook() {
+    const f = suitorAt();
+    flee = { x: f?.x, y: f?.y, d: suitor ? -suitor.dir : 1, at: t, fish: !!f, bx: bobX, by: bobY };
+    suitor = null;
   }
   /* The marker ping-pongs 0 -> 1 -> 0 along the bar, once per two seconds at
      speed 1. Driven by the real clock rather than the 18fps grid tick so it
@@ -372,15 +483,6 @@ function startLake(els) {
     const phase = (now - fightAt) * fight.speed;
     return 1 - Math.abs((((phase % 2) + 2) % 2) - 1);
   }
-  function rodTip() {
-    const h = handPos();
-    const e = (rodElevation() * Math.PI) / 180;
-    const L = 10;
-    // A cell is about twice as tall as it is wide, so the horizontal step is
-    // doubled to keep the drawn angle looking like the angle we asked for.
-    return { x: h.x - 2 * L * Math.cos(e), y: h.y - L * Math.sin(e) };
-  }
-
   function drawScene() {
     clear();
 
@@ -426,35 +528,45 @@ function startLake(els) {
       }
     }
 
-    // Fish shadows, over the waves but under the pier and the angler.
+    // Fish shadows, over the waves but under the pier and the angler. Each
+    // keeps to its depth and only rarely drifts a row, so none of them jitter.
     SHADOWS.forEach((f, i) => {
-      const art = FISH_ART[f.dir > 0 ? 'r' : 'l'][f.size];
+      const side = f.dir > 0 ? 'r' : 'l';
+      const art = FISH_ART[side][f.size];
       const spanF = W + art.length + 24;
       const travel = (reduced ? i * 37 : t * f.speed + i * 37) % spanF;
       const fx = f.dir > 0 ? travel - art.length - 12 : W + 12 - travel;
-      const wob = reduced ? 0 : Math.round(Math.sin(t * 0.9 + i * 1.7));
+      const wob = reduced ? 0 : Math.round(Math.sin(t * 0.35 + i * 1.7) * 0.6);
       const fy = HORIZON + f.depth + wob;
-      if (fy > HORIZON && fy < H) write(Math.round(fx), fy, art, 'c-fish');
+      const flick = !reduced && Math.floor(t * 2.5 + i) % 2 === 1;
+      if (fy > HORIZON && fy < H) fish(fx, fy, art, side, flick, 'c-fish');
     });
 
-    // The one that is actually interested: it closes on the float over the
-    // whole wait and is alongside it the moment the bite lands.
-    if (mode === 'wait' || mode === 'bite' || mode === 'fight') {
-      const near =
-        mode === 'wait'
-          ? Math.min(1, Math.max(0, (t - modeAt) / Math.max(0.3, biteAt - modeAt)))
-          : 1;
-      const fromX = bobX - 38;
-      const cfx = fromX + (bobX - 5 - fromX) * near;
-      const cfy = bobY + 3 - Math.round(near * 3);
-      if (cfy > HORIZON && cfy < H) write(Math.round(cfx), cfy, '>-=))>', 'c-fish');
+    const s = suitorAt();
+    if (s) {
+      const side = s.d > 0 ? 'r' : 'l';
+      fish(s.x, s.y, SUITOR_ART[side], side, Math.floor(t * 5) % 2 === 1, s.cls);
+    }
+    if (flee) {
+      const dt = t - flee.at;
+      if (dt > 0.9) flee = null;
+      else {
+        if (flee.fish) {
+          const side = flee.d > 0 ? 'r' : 'l';
+          // Bolts: quick off the mark, then gone into the murk.
+          const fx = flee.x + flee.d * (dt * 18 + dt * dt * 40);
+          const cls = dt < 0.3 ? 'c-fish' : dt < 0.55 ? 'c-shade2' : 'c-shade1';
+          fish(fx, flee.y + (dt > 0.4 ? 1 : 0), SUITOR_ART[side], side, Math.floor(t * 12) % 2 === 1, cls);
+        }
+        ring(flee.bx, flee.by, dt, !flee.fish);
+      }
     }
 
     // The pier sits just above the waterline and runs off the right edge; its
     // pilings drop into the water below.
-    const hand = handPos();
-    const ax = anglerX() + hand.lean;
-    const { deck, top } = hand;
+    const r = rodAt(t);
+    const ax = anglerX() + r.lean;
+    const { deck, top } = r;
     for (let dx = anglerX() - 8; dx < W; dx++) put(dx, deck, '=', 'c-faint');
     for (let p = 0; p < 3; p++) {
       for (let q = 1; q <= 4; q++) put(anglerX() - 5 + p * 13, deck + q, '|', 'c-faint');
@@ -473,54 +585,158 @@ function startLake(els) {
     }
     placeActors(ax, top, cx, deck);
 
-    // Rod: a straight line from the hand, at whatever angle the swing is at.
-    const tip = rodTip();
-    const hx = hand.x;
-    const hy = hand.y;
-    const steps = Math.max(Math.abs(tip.x - hx), Math.abs(tip.y - hy));
-    for (let i = 0; i <= steps; i++) {
-      put(hx + ((tip.x - hx) * i) / steps, hy + ((tip.y - hy) * i) / steps, '/', ROD_CLS);
+    // Line and lure. Line first so the rod draws over where they meet.
+    const tip = r.tip;
+    const u = t - modeAt;
+    if (mode === 'cast' && u >= RELEASE) {
+      // In flight the line trails along the path the lure has already flown.
+      const p = (u - RELEASE) / FLIGHT;
+      const lure = castPath(clamp01(p));
+      curve(tip, castPath(clamp01(p) * 0.5), lure);
+      put(lure.x, lure.y, 'o', 'c-accent');
+    } else if (mode === 'wait' || mode === 'bite' || mode === 'fight') {
+      const bob = { x: bobX, y: bobY };
+      // Slack while it floats, taut once something is pulling.
+      const slack = mode === 'wait';
+      const mid = slack
+        ? { x: lerp(tip.x, bobX, 0.3), y: lerp(tip.y, bobY, 0.9) }
+        : { x: (tip.x + bobX) / 2, y: (tip.y + bobY) / 2 };
+      curve(tip, mid, bob);
+      if (mode === 'wait') float(u, s);
+      else bite(mode === 'bite');
+    } else {
+      // Idle, windup and the reveal: the lure dangles off the tip.
+      const lure = hanging(t);
+      curve(tip, { x: (tip.x + lure.x) / 2, y: (tip.y + lure.y) / 2 }, lure);
+      put(lure.x, lure.y, 'o', 'c-accent');
     }
 
-    // Line and float, once something is in the water. Nothing is in the air
-    // during the windup — the lure leaves the rod only on the forward swing.
-    const swing = mode === 'cast' ? (t - modeAt) / CAST_TIME : 1;
-    const inAir =
-      (mode === 'cast' && swing > 0.34) ||
-      mode === 'wait' ||
-      mode === 'bite' ||
-      mode === 'fight';
-    if (inAir) {
-      const prog = mode === 'cast' ? Math.min(1, (swing - 0.34) / 0.66) : 1;
-      const tx = castFrom + (bobX - castFrom) * prog;
-      const arc = mode === 'cast' ? -Math.sin(prog * Math.PI) * 5 : 0;
-      const ty = tip.y + (bobY - tip.y) * prog + arc;
-      const n = Math.max(Math.abs(tx - tip.x), Math.abs(ty - tip.y));
-      for (let j = 0; j <= n; j++) {
-        const lx = tip.x + ((tx - tip.x) * j) / n;
-        const ly = tip.y + ((ty - tip.y) * j) / n;
-        if (Math.round(ly) < HORIZON - 1 || mode === 'cast') put(lx, ly, '.', 'c-faint');
-      }
-      const dip = mode === 'bite' ? Math.round(Math.abs(Math.sin(t * 14)) * 1.6) : 0;
-      put(tx, ty + dip, 'o', 'c-accent');
-      if (mode === 'bite') {
-        // A bite has to be unmissable from across the page, so it gets a
-        // splash, rings and a shout rather than a one-character twitch.
-        const bx = Math.round(tx);
-        const by = Math.round(ty) + dip;
-        write(bx - 2, by - 3, '\\ | /', 'c-accent');
-        write(bx - 3, by - 2, ' !!! ', 'c-accent');
-        write(bx - 5, by + 1, '~~~~~~~~~~', 'c-accent');
-        write(bx - 7, by + 2, '~~~', 'c-accent');
-        write(bx + 6, by + 2, '~~~', 'c-accent');
-      }
-      if (mode === 'fight') {
-        // A line under tension while you try to set the hook.
-        write(Math.round(tx) - 4, Math.round(ty) + 1, '~~~~~~~~', 'c-accent');
-      }
-    }
-
+    drawRod(r.pts);
     render();
+  }
+
+  /* A fish whose tail flicks between two glyphs as it swims. */
+  function fish(x, y, art, side, flick, cls) {
+    const at = side === 'r' ? 0 : art.length - 1;
+    const a = flick ? art.slice(0, at) + TAIL[side] + art.slice(at + 1) : art;
+    write(Math.round(x), y, a, cls);
+  }
+
+  /* A ring spreading out from the float, wider than tall because the water
+     is seen from a low angle. Fades to the faint ink as it goes. The lower
+     ticks are left off while a fish is right under the float, or they would
+     cut into it. */
+  function ring(x, y, s, low = true) {
+    if (s < 0 || s > 0.55) return;
+    const w = Math.round(1 + s * 13);
+    const cls = s < 0.3 ? 'c-sky' : 'c-faint';
+    put(x - w, y, '(', cls);
+    put(x + w, y, ')', cls);
+    if (low && s > 0.15) {
+      put(x - w + 1, y + 1, '`', cls);
+      put(x + w - 1, y + 1, "'", cls);
+    }
+  }
+
+  /* The float while you wait: a splash as it lands, then a gentle bob, and a
+     dip with a ripple each time the fish noses it. */
+  function float(u, s) {
+    const bx = Math.round(bobX);
+    const by = bobY;
+    if (u < 0.1) {
+      write(bx - 1, by - 2, '. .', 'c-sky');
+      write(bx - 1, by - 1, '\\|/', 'c-sky');
+    } else if (u < 0.22) {
+      write(bx - 2, by - 2, "'   '", 'c-faint');
+      write(bx - 1, by - 1, '. .', 'c-sky');
+    }
+    ring(bx, by, u - 0.08);
+    if (s?.nib) {
+      write(bx - 1, by, '~.~', 'c-accent');
+      return;
+    }
+    const breathe = !reduced && (t * 0.45) % 1 < 0.12;
+    if (breathe && u > SETTLE) {
+      put(bx - 1, by, '-', 'c-faint');
+      put(bx + 1, by, '-', 'c-faint');
+    }
+    put(bx, by, 'o', 'c-accent');
+  }
+
+  /* The bite has to be unmissable from across the page: the float is pulled
+     under, water sprays, and the rings keep coming while it fights. */
+  function bite(spray) {
+    const bx = Math.round(bobX);
+    const by = bobY;
+    const f = Math.floor(t * 9) % 2;
+    if (spray) {
+      write(bx - 2, by - 3, f ? '\\ | /' : ' \\|/ ', 'c-accent');
+      write(bx - 2, by - 2, f ? ' !!! ' : '! ! !', 'c-accent');
+      write(bx - 1, by - 1, f ? "' '" : ' . ', 'c-accent');
+    }
+    ring(bx, by, (t * 1.6) % 0.55, false);
+    write(bx - 1, by, f ? '~*~' : '*~*', 'c-accent');
+  }
+
+  /* Walks a quadratic curve cell by cell, so the line sags rather than
+     running ruler-straight. Steep stretches draw as ':' and flat ones as '.'. */
+  function curve(a, c, b) {
+    const n = Math.ceil((Math.abs(b.x - a.x) + Math.abs(b.y - a.y)) * 2) + 2;
+    let px = null;
+    let py = null;
+    for (let i = 0; i <= n; i++) {
+      const k = i / n;
+      const x = (1 - k) * (1 - k) * a.x + 2 * (1 - k) * k * c.x + k * k * b.x;
+      const y = (1 - k) * (1 - k) * a.y + 2 * (1 - k) * k * c.y + k * k * b.y;
+      const rx = Math.round(x);
+      const ry = Math.round(y);
+      if (rx === px && ry === py) continue;
+      // Compare to the previous cell: did the line step down a row with no
+      // step across? Then it is running steep.
+      const steep = px !== null && rx === px;
+      px = rx;
+      py = ry;
+      put(rx, ry, steep ? ':' : '.', 'c-faint');
+    }
+  }
+
+  /* The rod as characters. Each cell gets the glyph for the slope through
+     it: '|' near vertical, '\' or '/' on the diagonal, and '_' on the flat,
+     with a diagonal at each step down a row so the run stays joined, like
+     this:   ___
+                \___
+                    \___  */
+  function drawRod(pts) {
+    const cells = [];
+    for (let i = pts.length - 1; i > 0; i--) {
+      const a = pts[i];
+      const b = pts[i - 1];
+      const n = Math.ceil(Math.max(Math.abs(b.x - a.x), Math.abs(b.y - a.y)) * 4) + 1;
+      for (let j = 0; j <= n; j++) {
+        const x = Math.round(a.x + ((b.x - a.x) * j) / n);
+        const y = Math.round(a.y + ((b.y - a.y) * j) / n);
+        const last = cells[cells.length - 1];
+        if (last && last.x === x && last.y === y) continue;
+        cells.push({ x, y, dx: b.x - a.x, dy: b.y - a.y });
+      }
+    }
+    const glyph = cells.map((c) => {
+      const ratio = Math.abs(c.dy) / Math.max(Math.abs(c.dx), 1e-6);
+      if (ratio > 2.2) return '|';
+      if (ratio > 0.7) return c.dx * c.dy > 0 ? '\\' : '/';
+      return '_';
+    });
+    // On the flat stretches, the cell that meets the row below takes the
+    // diagonal. Walking tip to hand, that is the new cell on a step down
+    // and the old one on a step up.
+    for (let i = 1; i < cells.length; i++) {
+      const a = cells[i - 1];
+      const b = cells[i];
+      if (a.y === b.y) continue;
+      const k = b.y > a.y ? i : i - 1;
+      if (glyph[k] === '_') glyph[k] = cells[k].dx * cells[k].dy > 0 ? '\\' : '/';
+    }
+    cells.forEach((c, i) => put(c.x, c.y, glyph[i], ROD_CLS));
   }
 
   /* ---------- flow ---------- */
@@ -590,7 +806,7 @@ function startLake(els) {
       return;
     }
     if (mode === 'idle') {
-      castFrom = rodTip().x;
+      flee = null;
       bobX = Math.round(W * (0.26 + Math.random() * 0.22));
       bobY = HORIZON + 3 + Math.round(Math.random() * 4);
       setMode('cast');
@@ -610,9 +826,11 @@ function startLake(els) {
     } else if (mode === 'fight') {
       const pos = markerPos(lastNow);
       if (pos >= fight.zs && pos <= fight.zs + fight.zw) {
+        suitor = null;
         showCatch(pending);
         setMode('reveal');
       } else {
+        spook();
         closePanel();
         setMode('idle');
         state.innerHTML = '<b>Hook slipped.</b> Cast again.';
@@ -623,6 +841,7 @@ function startLake(els) {
       // Struck too early: the fish is gone and you start over. setMode
       // repaints the HUD, so the message has to be written after it — the
       // prototype wrote it first and the line never actually appeared.
+      spook();
       setMode('idle');
       state.innerHTML = '<b>Too early.</b> It spooked.';
     }
@@ -653,13 +872,24 @@ function startLake(els) {
   function step() {
     if (mode === 'cast' && t - modeAt > CAST_TIME) {
       setMode('wait');
-      biteAt = t + 1.4 + Math.random() * 3.6;
+      // Long enough for the fish to be seen coming, then nibble, then bite.
+      biteAt = t + 2.8 + Math.random() * 2.6;
+      nibbling = false;
+      suitor = {
+        dir: Math.random() < 0.5 ? 1 : -1,
+        y0: Math.min(H - 1, bobY + 7),
+      };
     } else if (mode === 'wait' && t > biteAt) {
       setMode('bite');
+    } else if (mode === 'wait' && !nibbling && t > biteAt - NIBBLE) {
+      nibbling = true;
+      state.innerHTML = 'Something is nibbling. Wait for it';
     } else if (mode === 'bite' && t - modeAt > BITE_WINDOW) {
+      spook();
       setMode('idle');
       state.innerHTML = '<b>It got away.</b> Cast again.';
     } else if (mode === 'fight' && t - modeAt > FIGHT_TIMEOUT) {
+      spook();
       fight = null;
       pending = null;
       closePanel();
